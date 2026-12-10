@@ -658,6 +658,12 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
   themeBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleTheme(); themeBtn.blur(); });
   if (still) stage.classList.add("still");
 
+  // A page opened in a background tab may hold its clips on the first frame: start them once it's shown.
+  document.addEventListener("visibilitychange", function () {
+    if (still || document.hidden) return;
+    videos(slides[i]).forEach(function (v) { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } });
+  });
+
   window.addEventListener("resize", fit);
   document.addEventListener("keydown", function (e) {
     var k = e.key;
