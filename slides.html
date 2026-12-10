@@ -116,15 +116,22 @@ p.body b { color: var(--ink-strong); font-weight: 400; }
 .keyline span { margin-right: 40px; }
 .keyline .course { margin: 0 0 0 auto; color: var(--ink-3); }
 
+/* 6, 7 · method: a headline sentence, then one sentence per step */
+.method h2 { font-size: 52px; margin-bottom: 36px; }
+.flow { list-style: none; margin: 0; padding: 0; }
+.flow li { font-size: 26px; line-height: 1.4; font-weight: 300; color: var(--ink-2); padding: 12px 0 14px; border-top: 1px solid var(--rule); }
+.flow li b { font-weight: 400; color: var(--ink-strong); }
+.flow .eq { font-size: 30px; margin: 8px 0 0; }
+.lede { font-size: 26px; line-height: 1.4; color: var(--ink-3); margin: -6px 0 18px; }
+
 /* 6 · planner */
-.mppi { display: grid; grid-template-columns: 1000px minmax(0, 1fr); gap: 80px; align-items: start; }
-.mppi .v { height: 563px; }
-.mppi .kw li { font-size: 32px; padding: 16px 0 18px; }
-.mppi .eq { font-size: 30px; margin: 30px 0 0; }
+.mppi { display: grid; grid-template-columns: 860px minmax(0, 1fr); gap: 70px; align-items: start; }
+.mppi .v { height: 484px; }
+.mppi .flow + .eq { font-size: 30px; margin: 16px 0 0; }
 
 /* 7 · adaptation */
-.adapt .eq { font-size: 38px; }
-.adapt .kw { margin-top: 26px; }
+.adapt .col { padding-top: 26px; }
+.adapt .q { font-size: 30px; margin-top: 30px; }
 
 /* 8 · setup */
 .setup { display: grid; grid-template-columns: 820px 1fr; gap: 100px; align-items: start; }
@@ -298,62 +305,64 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
         <text x="1474" y="334">next velocity</text>
         <text x="982" y="484" text-anchor="middle">coefficients a, every step</text>
       </svg>
-      <div class="node" style="left:0; top:40px; width:400px; height:190px"><small>Optimal control</small><b>MPPI planner</b><span>Command plans 2 s ahead, re&#8209;planned every 0.1 s</span></div>
-      <div class="node" style="left:630px; top:40px; width:400px; height:190px"><small>Reinforcement learning</small><b>Jump policy (PPO)</b><span>Observations and command to 12 joint targets</span></div>
-      <div class="node policy" style="left:630px; top:262px; width:400px; height:110px"><span><i>Adapts:</i> latent <span class="math" style="display:inline;color:var(--ink-strong)"><i>z</i></span> from 0.5 s of history (RMA)</span></div>
-      <div class="node" style="left:1260px; top:40px; width:400px; height:190px"><small>MuJoCo Warp</small><b>Go1 robot</b><span>Dynamics changed, and nobody tells it how</span></div>
-      <div class="node planner" style="left:0; top:400px; width:700px; height:190px"><small>Rollouts</small><b>256 copies of the simulator</b><span>Same policy, nominal physics <i>+ residual Φ(x) a</i>, starting from the robot's full state</span></div>
-      <div class="node planner" style="left:1260px; top:400px; width:400px; height:190px"><small>Fitted online</small><b>Least squares</b><span>Against a nominal twin of the robot</span></div>
+      <div class="node" style="left:0; top:40px; width:400px; height:190px"><small>Optimal control</small><b>MPPI planner</b><span>Plans the commands 2 s ahead and re&#8209;plans every 0.1 s</span></div>
+      <div class="node" style="left:630px; top:40px; width:400px; height:190px"><small>Reinforcement learning</small><b>Jump policy (PPO)</b><span>Turns observations and the command into 12 joint targets</span></div>
+      <div class="node policy" style="left:630px; top:262px; width:400px; height:110px"><span><i>Adapts:</i> infers a latent <span class="math" style="display:inline;color:var(--ink-strong)"><i>z</i></span> from 0.5 s of history (RMA)</span></div>
+      <div class="node" style="left:1260px; top:40px; width:400px; height:190px"><small>MuJoCo Warp</small><b>Go1 robot</b><span>Its dynamics changed, and nobody tells it how</span></div>
+      <div class="node planner" style="left:0; top:400px; width:700px; height:190px"><small>Rollouts</small><b>256 copies of the simulator</b><span>Each tests one sampled plan with the same policy and nominal physics <i>+ residual Φ(x) a</i>, from the robot's full state</span></div>
+      <div class="node planner" style="left:1260px; top:400px; width:400px; height:190px"><small>Fitted online</small><b>Least squares</b><span>Fits <span class="math" style="display:inline;color:var(--ink-strong)"><i>a</i></span> by comparing the robot with a nominal twin</span></div>
     </div>
     <p class="keyline"><span><i class="sw planner"></i>Planner adapts</span><span><i class="sw policy"></i>Policy adapts</span><span class="course">From the course: sampling-based MPC (Lecture 6) · PPO, actor-critic (Lectures 11–12)</span></p>
   </section>
 
   <!-- 6 · Planner (Daniil) -->
-  <section class="slide" data-section="Method" data-who="Daniil">
+  <section class="slide method" data-section="Method" data-who="Daniil">
     <p class="label">Planner<span style="text-transform:none;letter-spacing:.02em;color:var(--ink-4);margin-left:14px">MPPI with simulator rollouts</span></p>
+    <h2>The planner tries 256 plans in copies of the simulator and blends them by cost.</h2>
     <div class="mppi">
       <div>
         <div class="v"><video src="vid/three-boxes.mp4" poster="vid/three-boxes.jpg" muted loop playsinline preload="auto"></video></div>
         <p class="cap">Sampled rollouts fan out ahead of the robot</p>
       </div>
       <div>
-        <ul class="kw">
-          <li><b>256</b> copies of the simulator per robot</li>
-          <li>A plan is <b>17 numbers</b>, 2 s ahead</li>
-          <li>Re-plan every <b>0.1 s</b> on the run-up</li>
-          <li>The cost knows only geometry</li>
-          <li>Rollouts run the policy itself, so no model of it is fitted</li>
-        </ul>
+        <ol class="flow">
+          <li><b>Copy.</b> At every re&#8209;plan, the robot's full state, including the policy's memory, goes into 256 copies of the simulator.</li>
+          <li><b>Sample.</b> Each copy gets its own plan: 17 numbers that set the speeds and turn rate for the next 2 s, and when and how fast to take off.</li>
+          <li><b>Roll out.</b> Each copy runs the jump policy itself, so no model of the policy has to be fitted.</li>
+          <li><b>Score.</b> The cost knows only geometry: distance to the goal, time fallen, speed left at the end.</li>
+          <li><b>Blend.</b> Cheaper plans get more weight, and the robot re&#8209;plans every 0.1 s on the run-up.</li>
+        </ol>
         <p class="eq"><i>u</i> ← Σ<sub><i>k</i></sub> <i>w<sub>k</sub> u<sub>k</sub></i>, &nbsp; <i>w<sub>k</sub></i> ∝ exp(−(<i>S<sub>k</sub></i> − min <i>S</i>) / λ)</p>
       </div>
     </div>
   </section>
 
   <!-- 7 · How each level adapts (Daniil) -->
-  <section class="slide adapt" data-section="Method" data-who="Daniil">
+  <section class="slide adapt method" data-section="Method" data-who="Daniil">
     <p class="label">How each level adapts</p>
+    <h2>The planner corrects its simulator; the policy reads its own history.</h2>
     <div class="cols2">
       <div class="col planner">
-        <h3>Planner: learned residual</h3>
-        <span class="tagline">Not told the kind of change</span>
-        <p class="eq"><i>r<sub>t</sub></i> = (<i>v</i><span class="ss"><span>robot</span><span><i>t</i>+1</span></span> − <i>v</i><span class="ss"><span>twin</span><span><i>t</i>+1</span></span>) / Δ<i>t</i> &nbsp;∈ ℝ<sup>18</sup></p>
-        <p class="eq"><i>r<sub>t</sub></i> ≈ Φ(<i>x<sub>t</sub></i>) <i>a</i>, &nbsp; <i>a</i> ∈ ℝ<sup>11</sup></p>
-        <ul class="kw small">
-          <li>Twin: the robot's state, the same action, nominal physics</li>
-          <li><b>a</b> by ridge regression over the run-up so far</li>
-          <li>Added to every rollout: 18% more time per re&#8209;plan</li>
-        </ul>
+        <h3>Planner: a learned residual</h3>
+        <p class="lede">It is never told what kind of change it faces.</p>
+        <ol class="flow">
+          <li>At every step, a <b>twin</b> with nominal physics starts from the robot's state and takes the same action.</li>
+          <li>The <b>residual</b> is the acceleration the twin doesn't explain:
+            <p class="eq"><i>r<sub>t</sub></i> = (<i>v</i><span class="ss"><span>robot</span><span><i>t</i>+1</span></span> − <i>v</i><span class="ss"><span>twin</span><span><i>t</i>+1</span></span>) / Δ<i>t</i> &nbsp;∈ ℝ<sup>18</sup></p></li>
+          <li>It is modelled with <b>11 coefficients</b> <i>a</i>, fitted by ridge regression over the run-up so far:
+            <p class="eq"><i>r<sub>t</sub></i> ≈ Φ(<i>x<sub>t</sub></i>) <i>a</i>, &nbsp; <i>a</i> ∈ ℝ<sup>11</sup></p></li>
+          <li>Every rollout adds this correction, at <b>18% more time</b> per re&#8209;plan.</li>
+        </ol>
       </div>
       <div class="col policy">
         <h3>Policy: rapid motor adaptation</h3>
-        <span class="tagline">Told in training which changes exist</span>
-        <p class="eq"><i>z</i> ∈ ℝ<sup>8</sup> from the last 25 steps (0.5 s)</p>
-        <p class="eq" style="visibility:hidden">·</p>
-        <ul class="kw small">
-          <li>Phase 1: PPO, with <b>z</b> encoded from the true randomized values</li>
-          <li>Phase 2: 1-D convolutions learn <b>z</b> from history alone</li>
-          <li>The deployed policy never sees the true values</li>
-        </ul>
+        <p class="lede">It is told in training which kinds of change exist.</p>
+        <ol class="flow">
+          <li><b>Phase 1:</b> PPO trains the policy with a latent <i>z</i>, encoded from the true randomized values.</li>
+          <li><b>Phase 2:</b> 1-D convolutions learn to estimate <i>z</i> from history alone:
+            <p class="eq"><i>z</i> ∈ ℝ<sup>8</sup> from the last 25 steps (0.5 s)</p></li>
+          <li>Once deployed, the policy <b>never sees the true values</b>, only its own history.</li>
+        </ol>
       </div>
     </div>
     <p class="q">Neither level was trained on a tilted box.</p>
