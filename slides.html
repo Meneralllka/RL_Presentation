@@ -7,7 +7,7 @@
 <style>
 /* 1920 x 1080 slides, scaled to fit any screen. Open this file in Edge or Chrome
    (or double-click "Start slides.bat"), then F11 or F for full screen.
-   Keys: → / Space / PageDown / click = next, ← / PageUp = previous, Home / End, F = full screen, T = dark / bright theme.
+   Keys: → / Space / PageDown / click = next (or the next build on slide 10), ← / PageUp = previous, Home / End, F = full screen, T = dark / bright theme.
    Keep vid/ and img/ next to this file. */
 /* Two themes: dark (default) and bright, switched with the button in the top-right corner or the T key.
    Every colour on the slides comes from these tokens. */
@@ -93,13 +93,26 @@ p.body b { color: var(--ink-strong); font-weight: 400; }
 .why .v { height: 430px; }
 .why .cap { font-size: 26px; line-height: 1.45; }
 
-/* 3 · task */
+/* 3 · task: the training environment above, the test course below */
+.tt { display: grid; grid-template-columns: 1000px minmax(0, 1fr); gap: 26px 60px; align-items: center; }
+.tt .train { height: 340px; }
+.tt small { display: block; font-size: 20px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.tt h3 { font-size: 38px; margin: 0 0 14px; }
+.tt p { font-size: 26px; line-height: 1.45; font-weight: 300; color: var(--ink-2); margin: 0; }
+.tt .kw.small li { font-size: 26px; padding: 10px 0 12px; }
 .course { position: relative; }
-.course .v { height: 511px; }
-.course .marks { position: relative; height: 40px; margin-top: 12px; }
-.course .marks span { position: absolute; transform: translateX(-50%); font-size: 21px; color: var(--ink-3); white-space: nowrap; }
-.task .kw { margin-top: 18px; }
-.task .kw li { font-size: 32px; }
+.course .v { height: 308px; }
+.course .marks { position: relative; height: 34px; margin-top: 10px; }
+.course .marks span { position: absolute; transform: translateX(-50%); font-size: 19px; color: var(--ink-3); white-space: nowrap; }
+.task .q { font-size: 32px; margin-top: 22px; }
+
+/* 4 · our questions */
+.rq { margin-top: 46px; }
+.rq .label { margin-bottom: 16px; }
+.rq ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 60px; }
+.rq li { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 28px; line-height: 1.4; font-weight: 300; color: var(--ink); }
+.rq li small { display: block; font-size: 20px; letter-spacing: .1em; color: var(--ink-3); margin-bottom: 8px; }
+.rq .sw { width: 16px; height: 16px; margin-right: 10px; vertical-align: -1px; }
 
 /* 5 · system diagram */
 .diagram { position: relative; width: 1660px; height: 600px; }
@@ -158,6 +171,12 @@ p.body b { color: var(--ink-strong); font-weight: 400; }
 .chart text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .chart .bar { transition: opacity .15s; }
 .chart .bar:hover { opacity: .8; }
+/* builds: → draws a box around the conditions inside training, → again slides it over to those outside */
+.chart .hl { fill: none; stroke: var(--ink-strong); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; pointer-events: none;
+  transition: stroke-dashoffset .9s ease, opacity .25s, transform .8s cubic-bezier(.65, 0, .35, 1); }
+.slide[data-step="1"] .chart .hl, .slide[data-step="2"] .chart .hl { stroke-dashoffset: 0; opacity: 1; }
+.slide[data-step="2"] .chart .hl { transform: translateX(var(--shift)); }
+.instant .chart .hl { transition: none; }
 
 /* backup (after Q&A) · takeaways */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 60px; }
@@ -246,11 +265,23 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
   <!-- 3 · The task (Kathy) -->
   <section class="slide task" data-section="Introduction" data-who="Kathy">
     <p class="label">The task</p>
-    <div class="course">
-      <div class="v"><img src="img/course.jpg" alt="The course: a Go1 robot jumps from a run-up box across three tilted boxes"></div>
-      <div class="marks"><span style="left:17%">run-up</span><span style="left:36%">box 1 · +20°</span><span style="left:49%">box 2 · −20°</span><span style="left:75%">box 3 · +20°</span></div>
+    <div class="tt">
+      <div class="v train"><video src="vid/training.mp4" poster="vid/training.jpg" muted loop playsinline preload="auto"></video><em>Green arrows: velocity commands</em></div>
+      <div>
+        <small>Training</small>
+        <h3>One jump onto a level box</h3>
+        <p>4,096 robots learn in parallel with PPO: 10,000 iterations, about 1.5 h on one RTX 5080. The policy never sees a tilted box, a second box or a pull.</p>
+      </div>
+      <div class="course">
+        <div class="v"><img src="img/course.jpg" alt="The course: a Go1 robot jumps from a run-up box across three tilted boxes"></div>
+        <div class="marks"><span style="left:17%">run-up</span><span style="left:36%">box 1 · +20°</span><span style="left:49%">box 2 · −20°</span><span style="left:75%">box 3 · +20°</span></div>
+      </div>
+      <div>
+        <small>Test</small>
+        <h3>Three tilted boxes in a row</h3>
+        <ul class="kw small"><li>Simulated Unitree Go1</li><li>Three boxes rolled ±20°</li><li>0.5 m gaps, no stopping</li><li>One bad landing ends it</li></ul>
+      </div>
     </div>
-    <ul class="kw row"><li>Simulated Unitree Go1</li><li>Three boxes rolled ±20°</li><li>0.5 m gaps, no stopping</li><li>One bad landing ends it</li></ul>
     <p class="q">Trained to jump on one flat platform, the robot must learn about the change <b>while it runs</b>.</p>
   </section>
 
@@ -272,7 +303,14 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
         <p class="src">Nagabandi et al., 2019 · Neural-Fly (O'Connell et al., 2022) · LLA-MPPI (Jung et al., 2026)</p>
       </div>
     </div>
-    <p class="q">Prior work adapts one level or the other. <b>We build both</b>, and ask what each one covers.</p>
+    <div class="rq">
+      <p class="label">Our questions</p>
+      <ol>
+        <li><small><i class="sw planner"></i>Q1</small>Can the planner adapt without being told what kind of change it faces?</li>
+        <li><small><i class="sw policy"></i>Q2</small>Does a policy with history adapt by itself?</li>
+        <li><small><i class="sw both"></i>Q3</small>What does each level cover, and is there a reason to have both?</li>
+      </ol>
+    </div>
   </section>
 
   <!-- 5 · System (Daniil) -->
@@ -407,11 +445,11 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
         <p>The plan allows for the pull, and the robot lands on the next box.</p>
       </div>
     </div>
-    <p class="note" style="margin-top:40px">Red arrow: the pull, which the controller is not told about · %: runs that land on all three boxes</p>
+    <p class="note" style="margin-top:40px">The controller is not told about the pull · %: runs that land on all three boxes</p>
   </section>
 
   <!-- 10 · Results chart (Magan) -->
-  <section class="slide" data-section="Results" data-who="Magan">
+  <section class="slide" data-section="Results" data-who="Magan" data-steps="2">
     <p class="label">Landed on all three boxes, %</p>
     <div class="legend"><span><i class="sw neither"></i>Neither adapts</span><span><i class="sw policy"></i>Policy only (RMA)</span><span><i class="sw planner"></i>Planner only (residual)</span><span><i class="sw both"></i>Both adapt</span></div>
     <div class="chart" id="chart"></div>
@@ -468,10 +506,10 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
         <h3>Limitations</h3>
         <ul class="kw small">
           <li>Only dynamic changes: <b>kinematic changes</b> untested</li>
-          <li>Changes can't be <b>too extreme</b>: at low friction on a tilted box the residual didn't help</li>
-          <li><b>Drift</b> untested: dynamics stay constant within a run</li>
-          <li>Some <b>redundancy</b>: at gravity 7, planner alone 89%, both 83%</li>
           <li>Simulation only, and the planner is not real-time (0.73 s per re&#8209;plan)</li>
+          <li>Changes can't be <b>too extreme</b>: at low friction on a tilted box the residual didn't help</li>
+          <li>Some <b>redundancy</b>: at gravity 7, planner alone 89%, both 83%</li>
+          <li><b>Drift</b> untested: dynamics stay constant within a run</li>
         </ul>
       </div>
     </div>
@@ -521,7 +559,7 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
         <p class="big"><s>≈40</s><span>→</span>77%</p>
         <p class="from">each level alone → both</p>
         <p class="body">The change has a part the policy trained for and a part it didn't. Each level takes its part.</p>
-        <span class="qn">Q3 · What does each level cover, and why have both?</span>
+        <span class="qn">Q3 · What does each level cover, and is there a reason to have both?</span>
       </div>
     </div>
   </section>
@@ -584,6 +622,9 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
         s += '<text x="' + (L + gw * gi + gw / 2) + '" y="' + (y(0) + 40 + li * 30) + '" text-anchor="middle" font-size="25" style="fill: var(--ink-2)">' + line + '</text>';
       });
     });
+    // the box for the builds: around the first three groups (inside training); step 2 slides it by three groups
+    var hy = -22;
+    s += '<rect class="hl" x="' + (L + 4) + '" y="' + hy + '" width="' + (gw * 3 - 8) + '" height="' + (y(0) + 88 - hy) + '" rx="14" pathLength="1" style="--shift: ' + (gw * 3) + 'px"/>';
     document.getElementById("chart").innerHTML = s + "</svg>";
   })();
 
@@ -620,12 +661,24 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
     stage.classList.toggle("no-foot", s.dataset.foot === "off");
     bar.style.width = (Math.min(i + 1, main) / main * 100) + "%";
   }
-  function show(n) {
+  // Build steps (data-steps on a slide): → shows the next step before moving on, ← takes it back.
+  var step = 0;
+  function stepsOf(s) { return parseInt(s.dataset.steps || "0", 10); }
+  function setStep(s, k, instant) {
+    if (instant) s.classList.add("instant");
+    s.setAttribute("data-step", k);
+    if (instant) { void s.offsetWidth; requestAnimationFrame(function () { if (!still) s.classList.remove("instant"); }); }
+  }
+  function next() { if (step < stepsOf(slides[i])) setStep(slides[i], ++step); else show(i + 1); }
+  function prev() { if (step > 0) setStep(slides[i], --step); else show(i - 1, true); }
+  function show(n, back) {
     n = Math.max(0, Math.min(slides.length - 1, n));
     if (n === i) return;
     var old = slides[i];
     old.classList.remove("on");
     i = n;
+    step = back ? stepsOf(slides[i]) : 0;  // coming back from the next slide: every step already shown
+    setStep(slides[i], step, true);
     slides[i].classList.add("on");
     play(slides[i]);
     setTimeout(function () { if (old !== slides[i]) videos(old).forEach(function (v) { v.pause(); }); }, 650);
@@ -676,8 +729,8 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
   window.addEventListener("resize", fit);
   document.addEventListener("keydown", function (e) {
     var k = e.key;
-    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { e.preventDefault(); show(i + 1); }
-    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); show(i - 1); }
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { e.preventDefault(); next(); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); prev(); }
     else if (k === "Home") show(0);
     else if (k === "End") show(main - 1);
     else if (k === "t" || k === "T") toggleTheme();
@@ -687,7 +740,7 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
   });
   document.addEventListener("click", function () {
     if (blocked) { blocked = false; hint.classList.remove("show"); play(slides[i]); return; }
-    show(i + 1);
+    next();
   });
   // Hide the mouse pointer and the theme button after 2 s without movement.
   var idle;
@@ -703,6 +756,10 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
   var n = parseInt(location.hash.slice(1), 10);
   if (still) slides.forEach(function (s) { s.style.transition = "none"; });
   if (n >= 1 && n <= slides.length) { slides[0].classList.remove("on"); i = n - 1; slides[i].classList.add("on"); }
+  // ?step=2 opens the slide with its builds shown (used to export previews)
+  var st = /step=(\d)/.exec(location.search);
+  step = st ? Math.min(+st[1], stepsOf(slides[i])) : 0;
+  setStep(slides[i], step, true);
   chrome();
   if (still) { bar.style.transition = "none"; document.querySelectorAll(".foot").forEach(function (f) { f.style.transition = "none"; }); }
   play(slides[i]);
