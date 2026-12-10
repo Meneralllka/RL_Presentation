@@ -171,12 +171,10 @@ p.body b { color: var(--ink-strong); font-weight: 400; }
 .chart text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .chart .bar { transition: opacity .15s; }
 .chart .bar:hover { opacity: .8; }
-/* builds: → draws a box around the conditions inside training, → again slides it over to those outside */
-.chart .hl { fill: none; stroke: var(--ink-strong); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; pointer-events: none;
-  transition: stroke-dashoffset .9s ease, opacity .25s, transform .8s cubic-bezier(.65, 0, .35, 1); }
-.slide[data-step="1"] .chart .hl, .slide[data-step="2"] .chart .hl { stroke-dashoffset: 0; opacity: 1; }
-.slide[data-step="2"] .chart .hl { transform: translateX(var(--shift)); }
-.instant .chart .hl { transition: none; }
+/* builds: → dims the conditions outside training, → again dims those inside instead */
+.chart .grp { transition: opacity .7s ease; }
+.slide[data-step="1"] .chart .grp.out, .slide[data-step="2"] .chart .grp.in { opacity: .2; }
+.instant .chart .grp { transition: none; }
 
 /* backup (after Q&A) · takeaways */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 60px; }
@@ -601,16 +599,20 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
       s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(p) + '" y2="' + y(p) + '" style="stroke: var(' + (p ? "--grid" : "--axis") + ')" stroke-width="' + (p ? 1 : 2) + '"/>';
       s += '<text x="' + (L - 16) + '" y="' + (y(p) + 7) + '" text-anchor="end" font-size="20" style="fill: var(--ink-5)">' + p + '</text>';
     });
+    // Two halves, each in its own group so the builds can dim one: inside training (groups 0-2) and outside (3-5).
+    var half = ["", ""], outer = s;
+    function side(gi) { return gi < 3 ? 0 : 1; }
     // brackets: which conditions training covered
     function bracket(i0, i1, text) {
-      var x0 = L + gw * i0 + 20, x1 = L + gw * (i1 + 1) - 20;
+      var x0 = L + gw * i0 + 20, x1 = L + gw * (i1 + 1) - 20, s = "";
       s += '<path d="M' + x0 + ' 30 V20 H' + x1 + ' V30" stroke-width="2" fill="none" style="stroke: var(--bracket)"/>';
       s += '<text x="' + ((x0 + x1) / 2) + '" y="10" text-anchor="middle" font-size="19" letter-spacing="2.5" style="fill: var(--ink-3)">' + text + '</text>';
+      half[side(i0)] += s;
     }
     bracket(0, 2, "INSIDE TRAINING");
     bracket(3, 5, "PULL: OUTSIDE TRAINING");
     DATA.forEach(function (d, gi) {
-      var x0 = L + gw * gi + (gw - inner) / 2;
+      var x0 = L + gw * gi + (gw - inner) / 2, s = "";
       d.v.forEach(function (v, si) {
         var x = x0 + si * (bw + gap), top = y(v), h = y(0) - top, r = Math.min(4, h);
         var path = "M" + x + " " + y(0) + " V" + (top + r) + " Q" + x + " " + top + " " + (x + r) + " " + top +
@@ -621,10 +623,9 @@ body.idle .theme-btn { opacity: 0; pointer-events: none; }
       d.label.forEach(function (line, li) {
         s += '<text x="' + (L + gw * gi + gw / 2) + '" y="' + (y(0) + 40 + li * 30) + '" text-anchor="middle" font-size="25" style="fill: var(--ink-2)">' + line + '</text>';
       });
+      half[side(gi)] += s;
     });
-    // the box for the builds: around the first three groups (inside training); step 2 slides it by three groups
-    var hy = -22;
-    s += '<rect class="hl" x="' + (L + 4) + '" y="' + hy + '" width="' + (gw * 3 - 8) + '" height="' + (y(0) + 88 - hy) + '" rx="14" pathLength="1" style="--shift: ' + (gw * 3) + 'px"/>';
+    s = outer + '<g class="grp in">' + half[0] + '</g><g class="grp out">' + half[1] + '</g>';
     document.getElementById("chart").innerHTML = s + "</svg>";
   })();
 
